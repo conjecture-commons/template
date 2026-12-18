@@ -1,0 +1,42 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  findings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+      # A pull request is checked with the base branch's copy of the checker,
+      # so it cannot loosen the rules it is checked against.
+      - name: Check a pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git show "$BASE:scripts/check_findings.py" > "$RUNNER_TEMP/check_findings.py"
+          git diff --name-only "$BASE...$HEAD" > "$RUNNER_TEMP/changed.txt"
+          uv run --script "$RUNNER_TEMP/check_findings.py" --changed-files "$RUNNER_TEMP/changed.txt"
+      - name: Check the whole repository
+        if: github.event_name == 'push'
+        run: uv run --script scripts/check_findings.py
+
+  checker-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --with pytest --with 'pyyaml>=6' pytest -q tests

@@ -1,0 +1,41 @@
+name: Claim a test
+description: Say what you are testing, so other groups can avoid duplicating it.
+title: "Claim: "
+labels: [claim]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you will test
+      description: The specific prediction or question.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How
+      description: Method, data or organisms, and whether the work is computational or experimental.
+    validations:
+      required: true
+  - type: input
+    id: who
+    attributes:
+      label: Group and contact
+      description: Group name, institution, and an ORCID iD for the lead person.
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: Expected first result
+      description: A rough date. Update this issue if it changes.
+  - type: dropdown
+    id: grant
+    attributes:
+      label: Funding for this test
+      options:
+        - Not funded specifically
+        - Applying for or holding a grant for this conjecture
+        - Other funding
+    validations:
+      required: true
